@@ -1,0 +1,14 @@
+# Java backend
+**/target/
+
+# React frontend
+**/node_modules/
+**/dist/
+
+# IDE settings
+**/.idea/
+
+# Environment variables
+.env
+.env.*
+!.env.example
