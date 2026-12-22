@@ -1,5 +1,6 @@
 package com.college.eventmanagement.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
@@ -16,6 +17,7 @@ public class User {
     @Column(unique = true, nullable = false)
     private String email;
 
+    @JsonIgnore
     @Column(nullable = false)
     private String password;
 
@@ -30,8 +32,6 @@ public class User {
 
     public User() {
     }
-
-    // Getters and Setters
 
     public Integer getUserId() {
         return userId;
@@ -57,6 +57,7 @@ public class User {
         this.email = email;
     }
 
+    @JsonIgnore
     public String getPassword() {
         return password;
     }
