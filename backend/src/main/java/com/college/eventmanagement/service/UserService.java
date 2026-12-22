@@ -22,22 +22,32 @@ public class UserService {
     }
 
     public User saveUser(User user) {
+
+        String email = user.getEmail().trim().toLowerCase();
+
+        if (userRepository.existsByEmail(email)) {
+            throw new RuntimeException("Email already registered.");
+        }
+
+        user.setName(user.getName().trim());
+        user.setEmail(email);
+
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+
+        if (user.getRole() == null) {
+            user.setRole(User.Role.STUDENT);
+        }
+
+        user.setCreatedAt(LocalDateTime.now());
+
         return userRepository.save(user);
     }
 
     public User registerStudent(User user) {
 
-        if (userRepository.existsByEmail(user.getEmail())) {
-            throw new RuntimeException("Email already registered.");
-        }
-
-        user.setName(user.getName().trim());
-        user.setEmail(user.getEmail().trim().toLowerCase());
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
         user.setRole(User.Role.STUDENT);
-        user.setCreatedAt(LocalDateTime.now());
 
-        return userRepository.save(user);
+        return saveUser(user);
     }
 
     public List<User> getAllUsers() {
