@@ -32,6 +32,11 @@ public class EventController {
         return eventService.getEventById(id);
     }
 
+    @GetMapping("/my")
+    public List<Event> getMyEvents(@RequestParam Integer userId) {
+        return eventService.getEventsByCoordinator(userId);
+    }
+
     @GetMapping("/status/{status}")
     public List<Event> getEventsByStatus(@PathVariable Event.Status status) {
         return eventService.getEventsByStatus(status);

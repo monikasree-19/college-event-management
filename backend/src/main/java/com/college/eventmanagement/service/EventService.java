@@ -31,6 +31,10 @@ public class EventService {
         return eventRepository.findByStatus(status);
     }
 
+    public List<Event> getEventsByCoordinator(Integer userId) {
+        return eventRepository.findByCoordinator_UserId(userId);
+    }
+
     public void deleteEvent(Integer id) {
         eventRepository.deleteById(id);
     }

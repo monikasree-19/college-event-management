@@ -9,4 +9,6 @@ public interface EventRepository extends JpaRepository<Event, Integer> {
     List<Event> findByStatus(Event.Status status);
 
     List<Event> findByEventNameContainingIgnoreCase(String eventName);
+
+    List<Event> findByCoordinator_UserId(Integer userId);
 }

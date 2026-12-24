@@ -1,3 +1,4 @@
+
 package com.college.eventmanagement.config;
 
 import org.springframework.context.annotation.Bean;
@@ -41,11 +42,17 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(Arrays.asList(
-                "https://fulfilling-freedom-production.up.railway.app"
+                "http://localhost:5173",
+                "https://college-event-management-lyart.vercel.app"
         ));
 
         configuration.setAllowedMethods(Arrays.asList(
-                "GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"
+                "GET",
+                "POST",
+                "PUT",
+                "DELETE",
+                "OPTIONS",
+                "PATCH"
         ));
 
         configuration.setAllowedHeaders(Arrays.asList("*"));
