@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @SpringBootApplication
 public class EventmanagementApplication {
@@ -27,17 +28,63 @@ public class EventmanagementApplication {
 
         return args -> {
 
-            String email = environment.getProperty("ADMIN_EMAIL", "").trim().toLowerCase();
-            String password = environment.getProperty("ADMIN_PASSWORD", "");
-            String name = environment.getProperty("ADMIN_NAME", "Administrator");
+            String email = environment.getProperty(
+                    "ADMIN_EMAIL", "").trim().toLowerCase();
+
+            String password = environment.getProperty(
+                    "ADMIN_PASSWORD", "");
+
+            String name = environment.getProperty(
+                    "ADMIN_NAME", "Administrator");
 
             if (email.isEmpty() || password.isEmpty()) {
-                System.out.println("Admin setup skipped: credentials not configured.");
+                System.out.println(
+                        "Admin setup skipped: credentials not configured.");
                 return;
             }
 
-            if (userRepository.existsByEmail(email)) {
-                System.out.println("Admin account already exists: " + email);
+            User configuredAdmin =
+                    userRepository.findByEmail(email).orElse(null);
+
+            if (configuredAdmin != null) {
+
+                if (configuredAdmin.getRole() != User.Role.ADMIN) {
+                    System.out.println(
+                            "Admin setup stopped: configured email belongs to a non-admin account.");
+                    return;
+                }
+
+                System.out.println(
+                        "Admin account already exists: " + email);
+                return;
+            }
+
+            List<User> admins = userRepository.findAll()
+                    .stream()
+                    .filter(user -> user.getRole() == User.Role.ADMIN)
+                    .toList();
+
+            if (admins.size() == 1) {
+
+                User existingAdmin = admins.get(0);
+
+                existingAdmin.setEmail(email);
+                existingAdmin.setEmailVerified(false);
+                existingAdmin.setVerificationOtp(null);
+                existingAdmin.setOtpExpiry(null);
+                existingAdmin.setOtpSentAt(null);
+                existingAdmin.setOtpAttempts(0);
+
+                userRepository.save(existingAdmin);
+
+                System.out.println(
+                        "Existing Admin email updated. OTP verification required.");
+                return;
+            }
+
+            if (admins.size() > 1) {
+                System.out.println(
+                        "Admin email migration skipped: multiple Admin accounts exist.");
                 return;
             }
 
@@ -46,11 +93,13 @@ public class EventmanagementApplication {
             admin.setEmail(email);
             admin.setPassword(passwordEncoder.encode(password));
             admin.setRole(User.Role.ADMIN);
+            admin.setEmailVerified(false);
             admin.setCreatedAt(LocalDateTime.now());
 
             userRepository.save(admin);
 
-            System.out.println("Admin account created successfully!");
+            System.out.println(
+                    "New Admin account created. Email verification required.");
         };
     }
 }

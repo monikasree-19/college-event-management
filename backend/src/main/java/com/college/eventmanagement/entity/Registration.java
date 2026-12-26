@@ -1,3 +1,4 @@
+
 package com.college.eventmanagement.entity;
 
 import jakarta.persistence.*;
@@ -5,10 +6,10 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(
-        name = "registrations",
-        uniqueConstraints = {
-                @UniqueConstraint(columnNames = {"user_id", "event_id"})
-        }
+    name = "registrations",
+    uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"user_id", "event_id"})
+    }
 )
 public class Registration {
 
@@ -25,6 +26,9 @@ public class Registration {
     private Event event;
 
     private LocalDateTime registrationDate;
+
+    @Column(unique = true)
+    private String qrToken;
 
     public Registration() {
     }
@@ -59,5 +63,13 @@ public class Registration {
 
     public void setRegistrationDate(LocalDateTime registrationDate) {
         this.registrationDate = registrationDate;
+    }
+
+    public String getQrToken() {
+        return qrToken;
+    }
+
+    public void setQrToken(String qrToken) {
+        this.qrToken = qrToken;
     }
 }

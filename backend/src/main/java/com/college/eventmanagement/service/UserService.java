@@ -1,3 +1,4 @@
+
 package com.college.eventmanagement.service;
 
 import com.college.eventmanagement.entity.User;
@@ -31,7 +32,6 @@ public class UserService {
 
         user.setName(user.getName().trim());
         user.setEmail(email);
-
         user.setPassword(passwordEncoder.encode(user.getPassword()));
 
         if (user.getRole() == null) {
@@ -46,6 +46,11 @@ public class UserService {
     public User registerStudent(User user) {
 
         user.setRole(User.Role.STUDENT);
+        user.setEmailVerified(false);
+        user.setVerificationOtp(null);
+        user.setOtpExpiry(null);
+        user.setOtpSentAt(null);
+        user.setOtpAttempts(0);
 
         return saveUser(user);
     }
@@ -59,6 +64,10 @@ public class UserService {
     }
 
     public Optional<User> getUserByEmail(String email) {
-        return userRepository.findByEmail(email);
+        return userRepository.findByEmail(email.trim().toLowerCase());
+    }
+
+    public User updateUser(User user) {
+        return userRepository.save(user);
     }
 }

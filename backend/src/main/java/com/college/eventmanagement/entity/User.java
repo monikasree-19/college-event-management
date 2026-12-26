@@ -1,3 +1,4 @@
+
 package com.college.eventmanagement.entity;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -18,7 +19,6 @@ public class User {
     private String email;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-    @Column(nullable = false)
     private String password;
 
     @Enumerated(EnumType.STRING)
@@ -26,8 +26,25 @@ public class User {
 
     private LocalDateTime createdAt;
 
+    @Column(nullable = false)
+    private boolean emailVerified = false;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String verificationOtp;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private LocalDateTime otpExpiry;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private LocalDateTime otpSentAt;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private int otpAttempts = 0;
+
     public enum Role {
-        ADMIN, COORDINATOR, STUDENT
+        ADMIN,
+        COORDINATOR,
+        STUDENT
     }
 
     public User() {
@@ -79,5 +96,45 @@ public class User {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public boolean isEmailVerified() {
+        return emailVerified;
+    }
+
+    public void setEmailVerified(boolean emailVerified) {
+        this.emailVerified = emailVerified;
+    }
+
+    public String getVerificationOtp() {
+        return verificationOtp;
+    }
+
+    public void setVerificationOtp(String verificationOtp) {
+        this.verificationOtp = verificationOtp;
+    }
+
+    public LocalDateTime getOtpExpiry() {
+        return otpExpiry;
+    }
+
+    public void setOtpExpiry(LocalDateTime otpExpiry) {
+        this.otpExpiry = otpExpiry;
+    }
+
+    public LocalDateTime getOtpSentAt() {
+        return otpSentAt;
+    }
+
+    public void setOtpSentAt(LocalDateTime otpSentAt) {
+        this.otpSentAt = otpSentAt;
+    }
+
+    public int getOtpAttempts() {
+        return otpAttempts;
+    }
+
+    public void setOtpAttempts(int otpAttempts) {
+        this.otpAttempts = otpAttempts;
     }
 }
