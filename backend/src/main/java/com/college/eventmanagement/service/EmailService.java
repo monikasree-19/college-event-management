@@ -1,39 +1,50 @@
 
 package com.college.eventmanagement.service;
 
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 
 @Service
 public class EmailService {
 
-    private final JavaMailSender mailSender;
+    private final RestClient restClient;
+    private final String fromEmail;
 
-    @Value("${spring.mail.username}")
-    private String fromEmail;
+    public EmailService(
+            RestClient.Builder restClientBuilder,
+            @Value("${resend.api.key}") String apiKey,
+            @Value("${app.mail.from}") String fromEmail) {
 
-    public EmailService(JavaMailSender mailSender) {
-        this.mailSender = mailSender;
+        this.restClient = restClientBuilder
+                .baseUrl("https://api.resend.com")
+                .defaultHeader("Authorization", "Bearer " + apiKey)
+                .build();
+
+        this.fromEmail = fromEmail;
     }
 
     public void sendOtpEmail(String recipient, String otp) {
 
-        SimpleMailMessage message = new SimpleMailMessage();
+        String body = "Hello,\n\n" +
+                "Your EventHub email verification OTP is: " + otp + "\n\n" +
+                "This OTP is valid for 5 minutes.\n\n" +
+                "Do not share this OTP with anyone.\n\n" +
+                "Thank you,\nEventHub Team";
 
-        message.setFrom(fromEmail);
-        message.setTo(recipient);
-        message.setSubject("EventHub - Email Verification OTP");
-
-        message.setText(
-            "Hello,\n\n" +
-            "Your EventHub email verification OTP is: " + otp + "\n\n" +
-            "This OTP is valid for 5 minutes.\n\n" +
-            "Do not share this OTP with anyone.\n\n" +
-            "Thank you,\nEventHub Team"
-        );
-
-        mailSender.send(message);
+        restClient.post()
+                .uri("/emails")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of(
+                        "from", "EventHub <" + fromEmail + ">",
+                        "to", recipient,
+                        "subject", "EventHub - Email Verification OTP",
+                        "text", body
+                ))
+                .retrieve()
+                .toBodilessEntity();
     }
 }
