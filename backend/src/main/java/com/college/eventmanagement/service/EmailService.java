@@ -12,18 +12,15 @@ import org.springframework.web.client.RestClient;
 public class EmailService {
 
     private final RestClient restClient;
+    private final String apiKey;
     private final String fromEmail;
 
     public EmailService(
-            RestClient.Builder restClientBuilder,
             @Value("${resend.api.key}") String apiKey,
             @Value("${app.mail.from}") String fromEmail) {
 
-        this.restClient = restClientBuilder
-                .baseUrl("https://api.resend.com")
-                .defaultHeader("Authorization", "Bearer " + apiKey)
-                .build();
-
+        this.restClient = RestClient.create();
+        this.apiKey = apiKey;
         this.fromEmail = fromEmail;
     }
 
@@ -36,7 +33,8 @@ public class EmailService {
                 "Thank you,\nEventHub Team";
 
         restClient.post()
-                .uri("/emails")
+                .uri("https://api.resend.com/emails")
+                .header("Authorization", "Bearer " + apiKey)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of(
                         "from", "EventHub <" + fromEmail + ">",
